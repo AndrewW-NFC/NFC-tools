@@ -54,10 +54,38 @@ def test_current_failed_analysis_can_resume(tmp_path):
         'birdnet': {'analysis': 'failed', 'birdnet_version': birdnet_version.identity()}}}}})
 
 
+@pytest.mark.parametrize('nested', [False, True])
+def test_finder_metadata_is_not_an_analysis_result(tmp_path, nested):
+    folder = tmp_path / 'results' / 'birdnet'
+    if nested:
+        folder /= 'recording'
+    folder.mkdir(parents=True)
+    metadata = folder / '.DS_Store'
+    metadata.write_bytes(b'Finder metadata')
+    birdnet_version.check_night(tmp_path, {'files': {}})
+    assert metadata.read_bytes() == b'Finder metadata'
+
+
+@pytest.mark.parametrize('filename', ['detections.csv', '.unknown'])
+@pytest.mark.parametrize('nested', [False, True])
+def test_finder_metadata_does_not_hide_unversioned_results(tmp_path, filename, nested):
+    folder = tmp_path / 'results' / 'birdnet'
+    if nested:
+        folder /= 'recording'
+    folder.mkdir(parents=True)
+    (folder / '.DS_Store').touch()
+    result = folder / filename
+    result.write_text('old results')
+    with pytest.raises(ValueError, match='fresh output folder'):
+        birdnet_version.check_night(tmp_path, {'files': {}})
+    assert result.read_text() == 'old results'
+
+
 def test_old_import_cannot_start_or_change_checkpoint(tmp_path):
-    from nfc_tools.importer import ImportRunner
-    from nfc_tools.config import Config
     from uuid import uuid4
+
+    from nfc_tools.config import Config
+    from nfc_tools.importer import ImportRunner
     cfg = Config()
     cfg.analyzers.enabled = ['birdnet']
     job = {'id': str(uuid4()), 'output': str(tmp_path), 'config': cfg.model_dump(),
@@ -71,7 +99,8 @@ def test_old_import_cannot_start_or_change_checkpoint(tmp_path):
 
 def test_session_refuses_legacy_recovery_before_export(tmp_path, monkeypatch):
     import wave
-    from nfc_tools import night_status, clip_exporter
+
+    from nfc_tools import clip_exporter, night_status
     from nfc_tools.config import Config
     from nfc_tools.session import Session
     wav = tmp_path / 'audio' / '001_NFC_2026-11-03_03-30-00.wav'

@@ -499,6 +499,10 @@ untouched for the previous app. Profile isolation controls paths and scheduling,
 not the model version. Existing imports and nightly analysis checkpoints must
 match the pinned model and software identity before resuming. Legacy work must
 finish in the old app or be imported into a fresh output folder.
+The version guard ignores Finder's `.DS_Store` files in the BirdNET results root
+and otherwise empty recording folders. Other unversioned files still block
+analysis; regression tests cover metadata-only folders and legacy results beside
+metadata. This exception does not change analyzer identity or seasonal filtering.
 
 Analyzer adapters write per-recording results under:
 

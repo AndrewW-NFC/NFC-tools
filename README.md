@@ -184,6 +184,10 @@ BirdNET normally filters likely species using the recording date and recorder
 location. Enable **Include all species expected at any time of year at this
 location** to remove the seasonal restriction while retaining location filtering.
 This option defaults to off and is independent of finch and owl sensitivity.
+Finder's `.DS_Store` metadata does not count as old BirdNET results. If an import
+failed because of that metadata, restart the updated app and resume the import.
+Actual results from a different or unrecorded BirdNET version still require a
+fresh output folder or the previous app.
 
 In **Settings → Analyzers → BirdNET detection thresholds**, independently enable
 **Winter finch sensitivity** and **Owl sensitivity** to retain review candidates

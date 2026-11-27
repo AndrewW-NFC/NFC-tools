@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .installer import BIRDNET_REQUIREMENT, BIRDNET3_LIBRARY_REQUIREMENT
+from .installer import BIRDNET3_LIBRARY_REQUIREMENT, BIRDNET_REQUIREMENT
 
 
 def identity() -> dict:
@@ -36,11 +36,14 @@ def check_night(nd: Path, progress: dict) -> None:
     # Older results can exist without a checkpoint (including legacy imports).
     root = nd / "results" / "birdnet"
     for folder in root.iterdir() if root.exists() else []:
+        # Finder writes this metadata even when no analyzer results remain.
+        if folder.name == ".DS_Store" and folder.is_file():
+            continue
         if folder.name in known:
             continue
         if not folder.is_dir():
             require_current(None)
-        if not any(folder.iterdir()):
+        if not any(p.name != ".DS_Store" or not p.is_file() for p in folder.iterdir()):
             continue
         policy = folder / "nfc_birdnet_policy.json"
         saved = json.loads(policy.read_text()) if policy.exists() else {}
