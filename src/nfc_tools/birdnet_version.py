@@ -8,12 +8,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .installer import BIRDNET3_LIBRARY_REQUIREMENT, BIRDNET_REQUIREMENT
+from .installer import (
+    BIRDNET3_LIBRARY_REQUIREMENT, BIRDNET_REQUIREMENT,
+    BIRDNET_MODEL_VERSION, BIRDNET_MODEL_RELEASE,
+)
 
 
 def identity() -> dict:
     return {"analyzer": BIRDNET_REQUIREMENT, "library": BIRDNET3_LIBRARY_REQUIREMENT,
-            "model": "3.0", "release": "preview3.1"}
+            "model": BIRDNET_MODEL_VERSION, "release": BIRDNET_MODEL_RELEASE}
 
 
 def require_current(saved) -> None:

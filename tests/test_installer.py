@@ -4,6 +4,8 @@
 # Dependencies: pytest runs the tests. Project/external imports: nfc_tools.ffmpeg_locator,
 # nfc_tools.installer, pytest. Audio decoding also requires ffmpeg.
 
+import json
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -139,3 +141,28 @@ def test_nighthawk_install_commands_are_pinned(monkeypatch, install_commands, py
         str(py), "-m", "pip", "install", "--upgrade", "nighthawk==0.3.1"
     ]
     assert len(install_commands) == (1 if python_version == (3, 10) else 3)
+
+
+@pytest.mark.parametrize("changed", [None, "url", "library", "analyzer"])
+def test_release_provenance_checks_exact_source_and_versions(monkeypatch, changed):
+    import importlib.metadata
+    url = installer.BIRDNET_REQUIREMENT.split(" @ ", 1)[1]
+    versions = {"birdnet": "1.6.0", "birdnet-analyzer": "3.0.0"}
+    if changed == "url":
+        url += "-another-build"
+    elif changed == "library":
+        versions["birdnet"] = "1.4.0"
+    elif changed == "analyzer":
+        versions["birdnet-analyzer"] = "3.0.0.dev1"
+    monkeypatch.setattr(importlib.metadata, "distribution",
+                        lambda name: SimpleNamespace(read_text=lambda filename: json.dumps({"url": url})))
+    monkeypatch.setattr(importlib.metadata, "version", versions.__getitem__)
+    def run(cmd, **kwargs):
+        monkeypatch.setattr(sys, "argv", ["-c", *cmd[3:]])
+        try:
+            exec(cmd[2], {})
+        except SystemExit as result:
+            return SimpleNamespace(returncode=result.code)
+        pytest.fail("Provenance script must exit with its result")
+    monkeypatch.setattr(installer.subprocess, "run", run)
+    assert installer._birdnet3_matches("python") == (changed is None)

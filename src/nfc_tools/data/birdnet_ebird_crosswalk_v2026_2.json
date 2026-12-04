@@ -1,0 +1,18 @@
+{
+  "version": "birdnet3-ebird2026-r2",
+  "file": "birdnet_ebird_crosswalk_v2026_2.csv",
+  "sha256": "d04f345ff67b67f0ed6c05f6ebea3db2b79523984258b3af91adb38d0faed6a1",
+  "audit_sha256": "182078304a8854f645b8d74c81a0fdee096f91bf966230bf854d823a4db59e3d",
+  "source_sha256": {
+    "https://zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_Labels.csv": "88d976477fac81127ac8ac4c215c37749d0a6537944112ea606d321317cb7640",
+    "https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=csv&locale=en": "71999365e2a0433ea0403cb985cad9b4c0e99179a3bc13d88c9198108fe6093a",
+    "docs/evaluations/birdnet-ebird-taxonomy-2026-11-08/audit.json": "9331a044d3831f096b7006e74263454eabb96988adbace4d0bc730e5d0e16cc8"
+  },
+  "ebird_url": "https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=csv&locale=en",
+  "counts": {
+    "mapped": 9960,
+    "non_bird": 2305,
+    "review_required": 282
+  },
+  "policy": "Unique exact scientific-name matches only; other candidates require review."
+}

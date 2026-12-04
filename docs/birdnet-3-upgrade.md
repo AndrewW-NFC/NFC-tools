@@ -1,55 +1,99 @@
-# BirdNET 3 upgrade
+# BirdNET 3 release upgrade
 
-The normal `nfc-tools` app now uses acoustic model 3.0 (developer preview 3.1),
-Analyzer commit `032dcaca6afb2a3438965f80d5e01de0fb2036b4`, and `birdnet==1.4.0`.
-This integrates the development work without changing production settings,
-port 8765, recording schedules, selected analyzers, or output location.
-The development launcher remains isolated on port 8766 with its trial restrictions.
+NFC Tools 0.8.4 uses official BirdNET Analyzer 3.0.0, pinned to release commit
+`1c29d8df2ebb6d9a803f08e12977722c9d573fd2`, with `birdnet==1.6.0` and model 3.0.
+The previous NFC Tools code used a development Analyzer commit and model preview
+3.1 with `birdnet==1.4.0`. This is a new software/model identity, even though both
+models are named 3.0.
 
-## Existing recordings and settings
+The normal app retains its settings, port 8765, selected analyzers, schedules,
+and output location. The development launcher remains isolated on port 8766.
 
-The installer creates `analyzers/birdnet3` in the app data directory and leaves
-`analyzers/birdnet` untouched. The first analysis downloads models into the
-profile's `birdnet-models` folder. Allow extra disk space and setup time.
+## Installation and existing recordings
 
-Do not combine BirdNET 2.4 and 3 analyses in one output folder. Finish old imports
-with the previous app, or start a new import in a fresh folder. The new app
-refuses to resume BirdNET jobs/checkpoints from a different or unidentified
-version, and protects older results found in the same night. Old results remain
-available for review. Version identity is recorded in new jobs and checkpoints.
+Update NFC Tools, then use **Settings → Install / repair** for BirdNET. The
+installer creates `analyzers/birdnet3-release` under the app data directory and
+uses `birdnet-models-3.0.0` for downloads. It preserves the preview's
+`analyzers/birdnet3` and `birdnet-models`, and BirdNET 2.4's `analyzers/birdnet`.
+Allow extra disk space and time for a separate runtime and model downloads.
 
-Confidence scores are not equivalent between versions. The normal threshold
-and 0.25 finch/owl boosts are retained, but need evaluation with manually reviewed
-night recordings. Taxonomy changes can change labels and eBird matches; review
-any unresolved names before uploading. The integration preserves the latest
-robin-call wingbeat filtering and readable non-avian clip filenames.
+Finish preview imports with the preserved app, or import recordings into a
+fresh output folder with 0.8.4. The new app refuses to resume jobs or reuse results
+from a different or unidentified BirdNET version. This also applies when new
+recordings would be analyzed into a nightly folder containing older results:
+choose a fresh recording/output location for new work after upgrading.
+Old results remain available for review. Do not delete version metadata to bypass
+the guard.
 
-## Returning to the previous version on this Mac
+The confidence threshold and optional 0.25 finch/owl sensitivity thresholds are
+retained, but require evaluation with manually reviewed night recordings.
+Taxonomy changes may alter eBird matches; review unresolved names before upload.
+See the [crosswalk documentation](reference/birdnet-ebird-crosswalk.md).
+Wingbeat rules are unchanged by this release.
 
-The previous code is retained at `~/Desktop/nfc-tools-previous`, at commit
-`c270c57`. Close the new app first, then run `nfc-tools-previous` in Terminal.
-It uses the retained BirdNET 2.4 installation and the normal settings.
-Use separate output folders for new work with either version: the previous
-app does not know how to protect BirdNET 3 results from version mixing.
-To return to BirdNET 3, close the previous app and run `nfc-tools`.
+## Output filenames in Analyzer 3.0
 
-A copy of the pre-upgrade configuration and launcher scripts is kept in:
+Upstream now combines directory results by default into `BirdNET_SelectionTable.txt`.
+The per-recording format is still supported with `--split_tables`. NFC Tools
+explicitly passes that flag and invokes BirdNET once per recording, preserving
+`<recording-stem>.BirdNET.selection.table.txt` in each recording's results folder.
+A two-file test of the actual release confirmed both the default and split modes.
+Do not rename a combined table to look like a single-recording table: its times
+and rows can cover multiple input files. External scripts should request split
+tables or deliberately handle the combined format.
 
-```text
-~/Library/Application Support/nfc-tools/backups/pre-birdnet3-2026-11-06/
+## Returning to the previous preview version
+
+The [preserved December 4 release](https://github.com/AndrewW-NFC/NFC-tools/releases/tag/v0.8.3-preserved-2026-12-04)
+is the exact pre-upgrade source at commit `ccaf45b8565d922a58a5a839e842fcadff2575b1`,
+including fixes after the original 0.8.3 release. It is a fallback, not a claim of
+field-validated accuracy. Existing GitHub releases remain available.
+
+Install this version separately on macOS or Linux:
+
+```bash
+git clone --branch v0.8.3-preserved-2026-12-04 --depth 1 https://github.com/AndrewW-NFC/NFC-tools.git nfc-tools-birdnet-preview
+cd nfc-tools-birdnet-preview
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/nfc-tools
 ```
 
-No settings restore is normally necessary. Restoring the saved `config.yaml`
-would also discard any settings changes made since this upgrade.
+On Windows, use the same clone and `cd` commands, then:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\nfc-tools.exe
+```
+
+Close the other app first: both versions use normal settings and port 8765.
+Use separate output folders for new work, and the matching version to finish
+existing work. Settings changes are shared; they are not rolled back automatically.
+
+On the development Mac, the preserved source and runnable app are also installed
+at `~/Desktop/nfc-tools-birdnet-preview`. Close the new app, then launch:
+
+```bash
+~/Desktop/nfc-tools-birdnet-preview/.venv/bin/nfc-tools
+```
+
+To return to 0.8.4, close the preview app and run `nfc-tools` normally.
+The source archive and pre-upgrade `config.yaml` are backed up at
+`~/Library/Application Support/nfc-tools/backups/pre-birdnet-release-2026-12-04/`.
+Restoring that configuration would discard later settings changes; it is normally
+unnecessary. The older `nfc-tools-previous/` source snapshot in this repository
+still represents the separate BirdNET 2.4-era app, not the December 4 preview.
 
 ## Validation
 
-See `birdnet-3-validation-2026-11-06.md` for the actual checks and limitations.
-The automated scheduling tests simulate recording devices and clock events;
-they do not replace a full overnight test with the intended microphone.
-A short successful inference check establishes software compatibility, not
-flight-call identification accuracy.
+See [December 4 release validation](birdnet-3-validation-2026-12-04.md) for actual
+checks and limitations. The [November 6 report](birdnet-3-validation-2026-11-06.md)
+records earlier preview checks; those results do not establish final-release
+compatibility or identification accuracy. Full-night field validation remains
+separate work, including detection quality, processing time, and review workload.
 
 Upstream references:
-- https://birdnet-team.github.io/BirdNET-Analyzer/dev/breaking-changes.html
-- https://github.com/birdnet-team/birdnet-V3.0-dev
+
+- [Official 3.0.0 release](https://github.com/birdnet-team/BirdNET-Analyzer/releases/tag/v3.0.0)
+- [Release migration details](https://birdnet-team.github.io/BirdNET-Analyzer/v3.0.0/breaking-changes.html)

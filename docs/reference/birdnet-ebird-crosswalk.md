@@ -19,15 +19,14 @@ Uncertain rows remain in both the session and nightly review CSVs but are exclud
 
 Check uncertain identifications and their current taxonomic scope before manually adding the appropriate eBird taxon to your checklist. Editing a review CSV does not update the crosswalk or upload CSV; regenerating exports replaces those files. Existing exported files change only when regenerated.
 
-## Release birdnet3-ebird2026-r1
+## Release birdnet3-ebird2026-r2
 
-- Model: installed BirdNET 3.0 preview 3.1 acoustic English (`en_us`) labels, with shared taxonomy v0.2-Jun2026.
-- Target: eBird v2026 English taxonomy, retrieved 2026-11-08 from the [eBird taxonomy API](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=csv&locale=en). The [versions endpoint](https://api.ebird.org/v2/ref/taxonomy/versions) identified 2026 as latest.
-- [Crosswalk CSV](../../src/nfc_tools/data/birdnet_ebird_crosswalk_v2026_1.csv): one searchable row per BirdNET scientific name, including source names, target names/code/category, status, and reason.
-- [Manifest](../../src/nfc_tools/data/birdnet_ebird_crosswalk_v2026_1.json): release identifier, input hashes, output SHA-256, policy, and status totals.
-- [Audit report](../evaluations/birdnet-ebird-taxonomy-2026-11-08/README.md) and [machine-readable audit](../evaluations/birdnet-ebird-taxonomy-2026-11-08/audit.json): full comparison evidence.
+- Model: final BirdNET 3.0 acoustic English (`en_us`) labels used by `birdnet==1.6.0` and Analyzer 3.0.0. The labels are read from the official checksum-pinned [Zenodo CSV](https://zenodo.org/records/24362980/files/BirdNET+_V3.0_Global_12K_Labels.csv).
+- Target: eBird v2026 English taxonomy, retrieved 2026-12-04 from the [eBird taxonomy API](https://api.ebird.org/v2/ref/taxonomy/ebird?fmt=csv&locale=en). The [versions endpoint](https://api.ebird.org/v2/ref/taxonomy/versions) identified 2026 as latest.
+- [Crosswalk CSV](../../src/nfc_tools/data/birdnet_ebird_crosswalk_v2026_2.csv) and [manifest](../../src/nfc_tools/data/birdnet_ebird_crosswalk_v2026_2.json) contain 12,547 scientific names: all 11,725 final labels plus 822 preview-only names retained from r1 for exports of older results.
+- [Audit report](../evaluations/birdnet-ebird-taxonomy-2026-12-04/README.md) and [machine-readable audit](../evaluations/birdnet-ebird-taxonomy-2026-12-04/audit.json) record comparison evidence and input hashes.
 
-The initial release maps 9,561 bird labels (including 1,474 differing common names), flags 273 bird labels, and excludes 1,726 non-bird labels.
+For the final model, 9,777 bird labels map by exact scientific name, 11 bird labels require review, and 1,937 non-bird labels are excluded. Including retained preview-only names, the crosswalk maps 9,960 names, flags 282, and excludes 2,305 non-bird names. These are label coverage counts, not identification-accuracy measurements. The r1 files and [original audit](../evaluations/birdnet-ebird-taxonomy-2026-11-08/README.md) remain available.
 
 ## Matching policy
 
@@ -39,20 +38,20 @@ Mapped names are used before aggregation and rarity annotation, so different sou
 
 ## Rebuilding and updating
 
-Reproduce the initial CSV and manifest from the checked-in audit:
+Reproduce the current CSV and manifest from the checked-in audit:
 
 ```sh
 python scripts/build_birdnet_ebird_crosswalk.py \
-  docs/evaluations/birdnet-ebird-taxonomy-2026-11-08/audit.json \
-  src/nfc_tools/data/birdnet_ebird_crosswalk_v2026_1.csv \
-  --version birdnet3-ebird2026-r1
+  docs/evaluations/birdnet-ebird-taxonomy-2026-12-04/audit.json \
+  src/nfc_tools/data/birdnet_ebird_crosswalk_v2026_2.csv \
+  --version birdnet3-ebird2026-r2
 ```
 
 For a new release:
 
 1. Save a fresh comparison of the intended model labels against a dated eBird taxonomy snapshot. Record input SHA-256 hashes and URLs. Follow the audit schema: one row per model scientific name, original names, evidence `status`, and candidate eBird names/code/category when available. Separate non-birds; do not turn ambiguous/common-name-only matches into exact matches.
 2. Review changes, especially splits/lumps, previously accepted mappings that disappear, and candidate matches. The builder only accepts `exact`, `capitalization`, `punctuation_spacing`, and `other_common_name_change` evidence with equal scientific names and a target code/name. All other evidence stays review-only except `non_bird`.
-3. Generate a **new** CSV/manifest filename and version (`r2`, or a new eBird year); preserve the prior release evidence in Git. Record any manually researched decisions and supporting source in the audit report. A synonym approval with unequal scientific names requires an explicit policy/code change and regression test, not relabeling it as an exact match.
+3. Generate a **new** CSV/manifest filename and version (`r3`, or a new eBird year); preserve the prior release evidence in Git. Record any manually researched decisions and supporting source in the audit report. A synonym approval with unequal scientific names requires an explicit policy/code change and regression test, not relabeling it as an exact match.
 4. Update `RESOURCE` in `src/nfc_tools/birdnet_taxonomy.py`, this document, and regression fixtures/count expectations. Check the CSV diff and manifest totals. Run taxonomy/export tests and package checks. Commit the audit, crosswalk, manifest, code, and documentation together.
 
 No taxonomy download or automatic refresh occurs during normal use. The CSV is the easily inspected mapping table; the manifest pins its contents and the review CSV records which release was applied.

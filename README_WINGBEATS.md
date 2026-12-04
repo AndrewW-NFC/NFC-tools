@@ -80,6 +80,11 @@ engineering choices, not established biological boundaries.
 
 ## Development and evaluation
 
+NFC Tools 0.8.4 updates the separate BirdNET analyzer to official 3.0.0; it does
+not change the wingbeat detector. BirdNET benchmark improvements do not establish
+WING accuracy. When comparing combined analyses across this upgrade, use fresh
+output folders and record each analyzer version. See the [upgrade guide](docs/birdnet-3-upgrade.md).
+
 Development uses wingbeat recordings from xeno-canto and the Macaulay Library,
 along with FSD50K environmental recordings used to examine false positives.
 The target includes mechanical wing sounds such as wing–water contact, not only

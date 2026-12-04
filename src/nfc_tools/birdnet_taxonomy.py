@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
 
-RESOURCE = "birdnet_ebird_crosswalk_v2026_1"
+RESOURCE = "birdnet_ebird_crosswalk_v2026_2"
 
 
 @dataclass(frozen=True)

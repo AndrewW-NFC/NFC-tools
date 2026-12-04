@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.8.4 — 2026-12-04
+
+- Integrate official BirdNET Analyzer 3.0.0 with `birdnet==1.6.0` in a separate managed environment and model cache; preserve preview and 2.4 runtimes.
+- Record released-model provenance and reject preview results during resume; use fresh output folders for new analyses.
+- Preserve the exact pre-upgrade source as `v0.8.3-preserved-2026-12-04`, alongside existing GitHub releases, with separate installation and rollback instructions.
+- Refresh the eBird crosswalk for all 11,725 final model labels, retaining preview-only names; leave ambiguous bird names for review and exclude non-birds from uploads.
+- Document release-specific compatibility validation and remaining field-validation limits.
+
+Changes already present before the December 4 analyzer upgrade:
 
 - Adopt PolyForm Noncommercial License 1.0.0 for the current project, with separate commercial licensing available from Andrew Whitacre. Earlier MIT releases and third-party materials retain their applicable terms.
 

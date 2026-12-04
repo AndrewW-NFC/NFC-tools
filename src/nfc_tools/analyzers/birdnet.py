@@ -13,7 +13,10 @@ import subprocess
 from pathlib import Path
 
 from .base import AnalyzerResult, register
-from ..installer import status as installer_status, install_birdnet, BIRDNET_REQUIREMENT
+from ..installer import (
+    status as installer_status, install_birdnet, BIRDNET_MODEL_CACHE,
+)
+from ..birdnet_version import identity
 from ..paths import data_dir
 from ..logging_setup import get
 from ..filenames import parse
@@ -36,7 +39,8 @@ class BirdNETPlugin:
         output_dir.mkdir(parents=True, exist_ok=True)
         py = self._python()
         subprocess_options = {"capture_output": True, "text": True}
-        subprocess_options["env"] = dict(os.environ, BIRDNET_APP_DATA=str(data_dir() / "birdnet-models"))
+        subprocess_options["env"] = dict(os.environ, BIRDNET_APP_DATA=str(data_dir() / BIRDNET_MODEL_CACHE))
+        version = identity()
         week = -1
         if not cfg.analyzers.birdnet_year_round:
             recorded = parse(wav_path.name)
@@ -77,7 +81,7 @@ class BirdNETPlugin:
             *location_args,
             "--min_conf", str(threshold),
             "--rtype", "csv", "table",
-            "--birdnet", "3.0", "--split_tables", "--n_workers", "1",
+            "--birdnet", version["model"], "--split_tables", "--n_workers", "1",
         ]
         log.info("Running BirdNET: %s", " ".join(cmd))
         proc = subprocess.run(cmd, **subprocess_options)
@@ -94,10 +98,10 @@ class BirdNETPlugin:
         if overrides:
             _filter_results(output_dir, cfg.analyzers)
         (output_dir / "nfc_birdnet_policy.json").write_text(json.dumps({
-            "model": "3.0",
-            "analyzer_requirement": BIRDNET_REQUIREMENT,
-            "model_release": "preview3.1",
-            "birdnet_library": "1.4.0",
+            "model": version["model"],
+            "analyzer_requirement": version["analyzer"],
+            "model_release": version["release"],
+            "birdnet_library": version["library"].split("==")[1],
             "latitude": cfg.site.latitude,
             "longitude": cfg.site.longitude,
             "week": week,

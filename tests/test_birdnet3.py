@@ -9,6 +9,7 @@ import csv
 import json
 from types import SimpleNamespace
 
+from nfc_tools import birdnet_version, installer
 from nfc_tools.analyzers import birdnet
 from nfc_tools.config import Config
 from nfc_tools.clip_exporter import _birdnet_clip_specs
@@ -18,7 +19,13 @@ def test_v3_year_round_split_outputs_and_provenance(tmp_path, monkeypatch):
     plugin = birdnet.BirdNETPlugin()
     monkeypatch.setattr(plugin, '_python', lambda: 'python')
     calls = []
-    monkeypatch.setattr(birdnet.subprocess, 'run', lambda cmd, **kw: calls.append(cmd) or SimpleNamespace(returncode=0))
+    environments = []
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        environments.append(kwargs['env'])
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(birdnet.subprocess, 'run', run)
+    monkeypatch.setattr(birdnet, 'data_dir', lambda: tmp_path)
     cfg = Config()
     cfg.analyzers.birdnet_year_round = True
     wav = tmp_path / '001_NFC_2026-11-03_03-30-00.wav'
@@ -30,7 +37,15 @@ def test_v3_year_round_split_outputs_and_provenance(tmp_path, monkeypatch):
     assert '--lat' in cmd and '--lon' in cmd
     assert cmd[cmd.index('--birdnet') + 1] == '3.0'
     assert '--split_tables' in cmd
-    assert json.loads((output / 'nfc_birdnet_policy.json').read_text())['model'] == '3.0'
+    policy = json.loads((output / 'nfc_birdnet_policy.json').read_text())
+    assert policy['model'] == '3.0'
+    assert environments[0]['BIRDNET_APP_DATA'] == str(tmp_path / 'birdnet-models-3.0.0')
+    # Saved results must carry exactly the identity accepted by resume checks.
+    birdnet_version.require_current({
+        'analyzer': policy['analyzer_requirement'],
+        'library': 'birdnet==' + policy['birdnet_library'],
+        'model': policy['model'], 'release': policy['model_release'],
+    })
 
 
 def test_v3_filter_skips_parameters_and_preserves_clip_times(tmp_path):
@@ -56,8 +71,7 @@ def test_v3_filter_skips_parameters_and_preserves_clip_times(tmp_path):
     assert 'Sturnus' not in clips[1].label
 
 
-def test_development_installer_rejects_wrong_preview(tmp_path, monkeypatch):
-    from nfc_tools import installer
+def test_installer_rejects_unmatched_release(tmp_path, monkeypatch):
     monkeypatch.setattr(installer, '_mamba_for', lambda name: tmp_path / 'mamba')
     monkeypatch.setattr(installer, '_venv_for', lambda name: tmp_path / 'venv')
     monkeypatch.setattr(installer, '_python_imports', lambda *args: True)

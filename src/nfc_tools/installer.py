@@ -27,11 +27,15 @@ log = get("installer")
 ProgressCb = Optional[Callable[[str, "float | None"], None]]
 
 # Match the maintainer's installed analyzer versions; update deliberately after validation.
-BIRDNET3_REVISION = "032dcaca6afb2a3438965f80d5e01de0fb2036b4"
+BIRDNET_ANALYZER_VERSION = "3.0.0"
+BIRDNET3_REVISION = "1c29d8df2ebb6d9a803f08e12977722c9d573fd2"
 BIRDNET_REQUIREMENT = f"birdnet-analyzer @ https://github.com/birdnet-team/BirdNET-Analyzer/archive/{BIRDNET3_REVISION}.zip"
-# Preserve the 2.4 environment for the previous app. Never upgrade it in place.
-BIRDNET_ENV_NAME = "birdnet3"
-BIRDNET3_LIBRARY_REQUIREMENT = "birdnet==1.4.0"
+# Preserve both the 2.4 and 3.0-preview installations and downloaded models.
+BIRDNET_ENV_NAME = "birdnet3-release"
+BIRDNET_MODEL_CACHE = "birdnet-models-3.0.0"
+BIRDNET_MODEL_VERSION = "3.0"
+BIRDNET_MODEL_RELEASE = "3.0.0"
+BIRDNET3_LIBRARY_REQUIREMENT = "birdnet==1.6.0"
 NIGHTHAWK_REQUIREMENT = "nighthawk==0.3.1"
 
 
@@ -222,18 +226,20 @@ def _working_birdnet_python() -> Path | None:
 
 
 def _birdnet3_matches(py: Path) -> bool:
-    """Do not reuse another preview while claiming the pinned model provenance."""
+    """Reuse only the pinned official release and its tested inference library."""
     script = """
 import json
 import sys
 from importlib.metadata import distribution, version
 metadata = distribution("birdnet-analyzer").read_text("direct_url.json")
 url = json.loads(metadata or "{}").get("url", "")
-sys.exit(0 if sys.argv[1] in url and version("birdnet") == sys.argv[2] else 1)
+sys.exit(0 if (url == sys.argv[1] and version("birdnet") == sys.argv[2]
+               and version("birdnet-analyzer") == sys.argv[3]) else 1)
 """
     try:
         result = subprocess.run(
-            [str(py), "-c", script, BIRDNET3_REVISION, BIRDNET3_LIBRARY_REQUIREMENT.split("==")[1]],
+            [str(py), "-c", script, BIRDNET_REQUIREMENT.split(" @ ", 1)[1],
+             BIRDNET3_LIBRARY_REQUIREMENT.split("==")[1], BIRDNET_ANALYZER_VERSION],
             capture_output=True, text=True, timeout=30,
         )
         return result.returncode == 0
@@ -573,7 +579,7 @@ def status() -> dict:
         }
 
     for name, package, target in (
-        ("birdnet", "birdnet-analyzer", "3.0.0"),
+        ("birdnet", "birdnet-analyzer", BIRDNET_ANALYZER_VERSION),
         ("nighthawk", "nighthawk", NIGHTHAWK_REQUIREMENT.split("==")[1]),
     ):
         component = out[name]
@@ -581,5 +587,5 @@ def status() -> dict:
             _installed_package_version(component.get("python"), package) or "Unknown"
             if component["installed"] else target
         )
-    out["birdnet"]["model_version"] = "3.0 (preview 3.1)"
+    out["birdnet"]["model_version"] = BIRDNET_MODEL_VERSION
     return out

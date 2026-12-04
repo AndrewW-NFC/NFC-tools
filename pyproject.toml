@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nfc-tools"
-version = "0.8.3"
+version = "0.8.4"
 description = "Nocturnal flight call recording and analysis for naturalists."
 readme = "README.md"
 license = { text = "PolyForm-Noncommercial-1.0.0" }

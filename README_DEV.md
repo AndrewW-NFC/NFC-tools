@@ -482,7 +482,7 @@ previously completed work. CLI `nfc analyze` remains an explicit rerun.
 ## Analyzer outputs and clip export
 
 Managed install commands in `installer.py` pin BirdNET Analyzer to commit
-`032dcaca6afb2a3438965f80d5e01de0fb2036b4`, `birdnet` to `1.4.0`, and
+`1c29d8df2ebb6d9a803f08e12977722c9d573fd2` (official `v3.0.0`), `birdnet` to `1.6.0`, and
 Nighthawk to `0.3.1`. BirdNET uses a private Python 3.11 micromamba environment;
 an existing compatible installation is reused. Update the installer requirements
 and model-identity checks only after checking compatibility,
@@ -493,12 +493,15 @@ an existing valid mamba environment is reused before either install path.
 Nighthawk install paths. These tests mock installation; they do not download or
 validate upstream models.
 
-Both app profiles use the BirdNET `3.0` acoustic model (preview 3.1).
-The production install lives in `analyzers/birdnet3`, leaving `analyzers/birdnet`
-untouched for the previous app. Profile isolation controls paths and scheduling,
+Both app profiles use the released BirdNET `3.0` acoustic model.
+The production install lives in `analyzers/birdnet3-release`, with models in
+`birdnet-models-3.0.0`. The preview `analyzers/birdnet3` and `birdnet-models`,
+and older `analyzers/birdnet`, are retained for previous versions. Profile isolation controls paths and scheduling,
 not the model version. Existing imports and nightly analysis checkpoints must
-match the pinned model and software identity before resuming. Legacy work must
-finish in the old app or be imported into a fresh output folder.
+match the pinned model and software identity before resuming. Legacy and preview work must
+finish in the matching old app or be imported into a fresh output folder.
+See [release validation](docs/birdnet-3-validation-2026-12-04.md) for the tested
+paths and remaining field-validation limits.
 The version guard ignores Finder's `.DS_Store` files in the BirdNET results root
 and otherwise empty recording folders. Other unversioned files still block
 analysis; regression tests cover metadata-only folders and legacy results beside
@@ -515,7 +518,10 @@ Nighthawk is invoked with Raven and Audacity output enabled. The clip exporter t
 ### BirdNET confidence and seasonal filtering
 
 `birdnet_min_conf` defaults to 0.500. Saved settings take precedence. The adapter
-requests both CSV and Raven table output. Clip export prefers
+requests both CSV and Raven table output and explicitly passes `--split_tables`.
+Analyzer 3.0 otherwise defaults to a combined `BirdNET_SelectionTable.txt`;
+the flag preserves `<recording-stem>.BirdNET.selection.table.txt`. A real two-file
+directory check confirmed this behavior (see the December 4 validation report). Clip export prefers
 `.selection.table.txt` files, then falls back to parseable tables or CSVs if no
 table clips are found.
 

@@ -13,20 +13,25 @@ import pytest
 from nfc_tools import birdnet_version, installer
 
 
-def test_installer_never_reuses_or_changes_legacy_environment(tmp_path, monkeypatch):
-    legacy = tmp_path / 'birdnet' / 'mamba'
+@pytest.mark.parametrize('old_environment', ['birdnet', 'birdnet3'])
+def test_installer_never_reuses_or_changes_legacy_environment(tmp_path, monkeypatch, old_environment):
+    legacy = tmp_path / old_environment / 'mamba'
     legacy.mkdir(parents=True)
     sentinel = legacy / 'keep.txt'
-    sentinel.write_text('working 2.4 installation')
+    sentinel.write_text('working previous installation')
     monkeypatch.setattr(installer, 'analyzers_root', lambda: tmp_path)
     checked = []
     monkeypatch.setattr(installer, '_python_imports', lambda py, module: checked.append(py) or False)
     assert installer._working_birdnet_python() is None
-    assert all('birdnet3' in path.parts for path in checked)
-    assert sentinel.read_text() == 'working 2.4 installation'
+    assert all('birdnet3-release' in path.parts for path in checked)
+    assert sentinel.read_text() == 'working previous installation'
 
 
-@pytest.mark.parametrize('saved', [None, {'model': '2.4'}, {**birdnet_version.identity(), 'library': 'birdnet==0.0'}])
+@pytest.mark.parametrize('saved', [None, {'model': '2.4'},
+    {**birdnet_version.identity(), 'library': 'birdnet==0.0'},
+    {'analyzer': 'birdnet-analyzer @ https://github.com/birdnet-team/BirdNET-Analyzer/archive/032dcaca6afb2a3438965f80d5e01de0fb2036b4.zip',
+     'library': 'birdnet==1.4.0', 'model': '3.0', 'release': 'preview3.1'},
+])
 def test_old_or_changed_checkpoints_are_refused(tmp_path, saved):
     progress = {'files': {'old.wav': {'analyzers': {'birdnet': {
         'analysis': 'ok', 'birdnet_version': saved}}}}}
@@ -44,6 +49,28 @@ def test_existing_results_without_checkpoint_are_protected(tmp_path):
     with pytest.raises(ValueError, match='previous NFC Tools'):
         birdnet_version.check_night(tmp_path, {'files': {}})
     assert result.read_text() == 'old results'
+
+
+@pytest.mark.parametrize('release', ['3.0.0', 'preview3.1'])
+def test_saved_result_policy_separates_release_from_preview(tmp_path, release):
+    folder = tmp_path / 'results' / 'birdnet' / 'recording'
+    folder.mkdir(parents=True)
+    (folder / 'detections.csv').write_text('existing results')
+    version = birdnet_version.identity()
+    policy = folder / 'nfc_birdnet_policy.json'
+    policy.write_text(json.dumps({
+        'analyzer_requirement': version['analyzer'],
+        'birdnet_library': version['library'].split('==')[1],
+        'model': version['model'], 'model_release': release,
+    }))
+    before = policy.read_bytes()
+    if release == '3.0.0':
+        birdnet_version.check_night(tmp_path, {'files': {}})
+    else:
+        with pytest.raises(ValueError, match='fresh output folder'):
+            birdnet_version.check_night(tmp_path, {'files': {}})
+    assert policy.read_bytes() == before
+    assert (folder / 'detections.csv').read_text() == 'existing results'
 
 
 def test_current_failed_analysis_can_resume(tmp_path):

@@ -23,7 +23,7 @@ def test_canonical_names(scientific, common):
     assert mapping.status == 'mapped'
     assert mapping.common == common
     assert mapping.scientific == scientific
-    assert mapping.version == 'birdnet3-ebird2026-r1'
+    assert mapping.version == 'birdnet3-ebird2026-r2'
 
 
 @pytest.mark.parametrize('write_import', [True, False])
@@ -49,7 +49,7 @@ def test_export_corrects_names_and_retains_review_evidence(tmp_path, write_impor
         mapped = [r for r in rows if r['taxonomy_status'] == 'mapped']
         assert {r['common_name'] for r in mapped} == {'Eastern Screech-Owl'}
         assert {r['original_common_name'] for r in mapped} == {'Eastern Screech Owl', 'Eastern Screech-Owl'}
-        assert all(r['taxonomy_version'] == 'birdnet3-ebird2026-r1' for r in rows)
+        assert all(r['taxonomy_version'] == 'birdnet3-ebird2026-r2' for r in rows)
         teal = next(r for r in rows if r['original_scientific_name'] == 'Anas carolinensis')
         assert teal['taxonomy_status'] == 'review_required'
         assert teal['taxonomy_reason'] == 'common_name_only_review'
@@ -77,15 +77,32 @@ def test_crosswalk_is_reproducible_and_all_accepted_rows_have_identity(tmp_path)
     spec.loader.exec_module(builder)
     name = birdnet_taxonomy.RESOURCE + '.csv'
     target = tmp_path / name
-    builder.build(root / 'docs/evaluations/birdnet-ebird-taxonomy-2026-11-08/audit.json',
-                  target, 'birdnet3-ebird2026-r1')
+    builder.build(root / 'docs/evaluations/birdnet-ebird-taxonomy-2026-12-04/audit.json',
+                  target, 'birdnet3-ebird2026-r2')
     data = root / 'src/nfc_tools/data'
     assert target.read_bytes() == (data / name).read_bytes()
     assert target.with_suffix('.json').read_bytes() == (data / name).with_suffix('.json').read_bytes()
     manifest = json.loads(target.with_suffix('.json').read_text())
-    assert manifest['counts'] == {'mapped': 9561, 'review_required': 273, 'non_bird': 1726}
+    assert manifest['counts'] == {'mapped': 9960, 'review_required': 282, 'non_bird': 2305}
     with target.open(newline='') as handle:
         for row in csv.DictReader(handle):
             if row['status'] == 'mapped':
                 assert row['birdnet_scientific'] == row['ebird_scientific']
                 assert row['ebird_common'] and row['ebird_code']
+
+
+@pytest.mark.parametrize(('scientific', 'status', 'common'), [
+    ('Nannus hiemalis', 'mapped', 'Winter Wren'),
+    ('Acanthis flammea', 'mapped', 'Redpoll'),
+    ('Icterus bullockiorum', 'review_required', "Bullock's Oriole"),
+    ('Homo sapiens', 'non_bird', ''),
+    ('Vehicle horn', 'non_bird', ''),
+    # Retain preview-only names for re-export, without guessing synonyms.
+    ('Anas carolinensis', 'review_required', 'Green-winged Teal'),
+])
+def test_released_model_names_and_preview_compatibility(scientific, status, common):
+    mapping = birdnet_taxonomy.resolve(scientific)
+    assert mapping.status == status
+    assert mapping.common == common
+    if status == 'mapped':
+        assert mapping.scientific == scientific

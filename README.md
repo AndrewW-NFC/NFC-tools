@@ -1,8 +1,8 @@
-# NFC Tools 0.8.3
+# NFC Tools 0.8.4
 
 For file and folder responsibilities, see the [codebase guide](CODEBASE.md).
 
-> BirdNET upgrade: see [what changes and how to return to the previous version](docs/birdnet-3-upgrade.md).
+> **New: official BirdNET Analyzer 3.0.0 integration.** This release has limited real-audio compatibility validation; it is not a field-accuracy benchmark. See [upgrade and rollback instructions](docs/birdnet-3-upgrade.md). Prefer the previous setup? Download the [preserved December 4 version](https://github.com/AndrewW-NFC/NFC-tools/releases/tag/v0.8.3-preserved-2026-12-04).
 
 [![CI](https://github.com/AndrewW-NFC/NFC-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/AndrewW-NFC/NFC-tools/actions/workflows/ci.yml)
 
@@ -12,9 +12,11 @@ The app opens in your browser. Recording and analysis run on your computer. Reco
 
 NFC Tools has been used smoothly for thousands of recordings on macOS. Linux has been tested in an Ubuntu virtual machine, but not yet for real overnight recording. Windows passes automated tests and one real-world report of it running smoothly, but I would welcome more reports about whether NFC Tools runs as expected on your Windows machine.
 
-NFC Tools uses a pinned BirdNET Analyzer 3.0 build with the BirdNET 3.0 model (developer preview 3.1). The previous BirdNET 2.4 installation is retained separately. Confidence scores differ between models; use fresh output folders when comparing results.
+NFC Tools uses the official BirdNET Analyzer 3.0.0 release with the BirdNET 3.0 model and `birdnet==1.6.0`. The previous BirdNET 3 preview and BirdNET 2.4 installations are retained separately. Use fresh output folders after upgrading; results from different software/model versions cannot be resumed together.
 
 ## Previous version
+
+The [preserved December 4 snapshot](https://github.com/AndrewW-NFC/NFC-tools/releases/tag/v0.8.3-preserved-2026-12-04) contains the exact code immediately before this upgrade, including recent fixes and the BirdNET 3 preview integration. The original [0.8.3 release](https://github.com/AndrewW-NFC/NFC-tools/releases/tag/v0.8.3) also remains available. Neither version has a representative field-performance baseline. See [separate installation instructions](docs/birdnet-3-upgrade.md#returning-to-the-previous-preview-version).
 
 The [`nfc-tools-previous/`](nfc-tools-previous/SNAPSHOT.md) folder contains the
 pre-upgrade 0.8.2 source using BirdNET 2.4. It is a source snapshot, not a second
@@ -195,8 +197,9 @@ at confidence 0.25. Both default to off. Enabled groups are included even when
 unexpected for the recording location or season; other species retain the general
 threshold and normal location/date eligibility. A general threshold below 0.25
 still applies to all species. The included species are listed in Settings; the owl
-set covers US/Canada species, including southwestern owls, and the finch set includes
-BirdNET's separate redpoll labels.
+set covers US/Canada species, including southwestern owls. The final BirdNET 3
+model uses a single Redpoll label; the policy also recognizes older redpoll names
+when reading preview results.
 
 These options increase false positives and review volume; they do not confirm an
 identification. Imported batches preserve the settings selected when the batch is
@@ -246,7 +249,7 @@ Files named `ebird_record_import_…csv` are for eBird upload; `ebird_review_…
 
 BirdNET and eBird sometimes use different names for the same bird. NFC Tools translates BirdNET detections into eBird names for export. Uncertain matches are flagged for review and excluded from eBird upload files.
 
-The BirdNET team plans to align species names and labels with AviList as V3.0 rolls out across its tools. I'll refine this mapping and documentation after those updates are available. See the [BirdNET team's update](https://github.com/orgs/birdnet-team/discussions/57#discussioncomment-19537566).
+BirdNET 3 uses AviList names, which can differ from eBird. The bundled crosswalk handles known matches conservatively; unresolved names remain available for review and are excluded from upload files. See the [crosswalk source and validation](docs/reference/birdnet-ebird-crosswalk.md).
 
 To apply updated name mappings to recordings you've already analyzed, regenerate their exports. See [BirdNET taxonomy mapping](README_DEV.md#birdnet-taxonomy-mapping) for technical details.
 
