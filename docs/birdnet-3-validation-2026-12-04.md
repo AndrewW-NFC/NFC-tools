@@ -35,6 +35,9 @@ The January 10 field-baseline review remains separate work.
 - Regression tests cover old-version refusal, separate environment/cache paths,
   exact installation provenance, result parsing, clip export, sensitivity rules,
   taxonomy, import recovery, and simulated recording lifecycle behavior.
+- Initial Windows CI exposed line-ending conversion of the new audit JSON,
+  causing its checksum reproduction test to fail. Git attributes now preserve
+  LF bytes for every versioned BirdNET taxonomy audit, as for the crosswalk files.
 - The [taxonomy audit](evaluations/birdnet-ebird-taxonomy-2026-12-04/README.md)
   verifies all 11,725 final labels, preserves preview-only names, and leaves
   11 final bird names for review. Crosswalk regeneration is reproducible.

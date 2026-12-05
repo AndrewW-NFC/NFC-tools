@@ -9,4 +9,4 @@ nfc-tools-previous/** -text -whitespace
 # identical to the canonical LF files, regardless of core.autocrlf.
 src/nfc_tools/data/birdnet_ebird_crosswalk_*.csv text eol=lf
 src/nfc_tools/data/birdnet_ebird_crosswalk_*.json text eol=lf
-docs/evaluations/birdnet-ebird-taxonomy-2026-11-08/audit.json text eol=lf
+docs/evaluations/birdnet-ebird-taxonomy-*/audit.json text eol=lf
