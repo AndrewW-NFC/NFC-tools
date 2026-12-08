@@ -290,6 +290,10 @@ The filter is optional. It flags species or dates requiring documentation, but d
 
 The built-in wingbeat detector looks for repeated sound pulses and supporting frequency patterns, marking possible wingbeats as `WING` for listening review. These candidates appear in review files, not eBird upload files, and are not species identifications. **False positives are still very common**, and some actual wingbeats may be missed.
 
+Wingbeat screening reuses shared calculations and skips unused rhythm calculations
+to reduce analysis time without changing detection rules. Local regression checks
+retain identical results; full-night timing depends on the recording and computer.
+
 See the [wingbeat detector README](README_WINGBEATS.md) for detection criteria, limitations, development details, and recording-source credits.
 
 American robin calls can still trigger WING despite checks that reject some

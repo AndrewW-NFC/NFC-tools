@@ -1,0 +1,335 @@
+{
+  "baseline": "a57e35a6407765f1c2223708197ce2cf57d38dfe",
+  "python": "3.13.12",
+  "numpy": "2.5.3",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "repeats": 5,
+  "recordings": [
+    {
+      "recording": "abrupt-wingbeat.wav",
+      "sha256": "d20015b4f52e66f9f2fd2d74c105d22430c7e3bb08fb0f910489b828362b6508",
+      "audio_seconds": 2.0,
+      "variants": 12,
+      "windows": 165,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.09696549992077053,
+      "optimized_seconds": 0.08371891709975898,
+      "reduction_percent": 13.66112981610489,
+      "timings": {
+        "baseline": [
+          0.09311949997209013,
+          0.09443808300420642,
+          0.09749879199080169,
+          0.10386925004422665,
+          0.09696549992077053
+        ],
+        "optimized": [
+          0.08200787496753037,
+          0.08283954090438783,
+          0.08453204110264778,
+          0.08768562483601272,
+          0.08371891709975898
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "periodicity": 0.7414408257823333
+        }
+      ]
+    },
+    {
+      "recording": "mute-swan-background.wav",
+      "sha256": "0e1df15a0a0e1f6f048e74e3d4a7e06102ba538ca6551d1e09c5fef3ac30ec95",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.1763640409335494,
+      "optimized_seconds": 0.1524996249936521,
+      "reduction_percent": 13.531338822571525,
+      "timings": {
+        "baseline": [
+          0.17519424995407462,
+          0.1782106668688357,
+          0.17818249994888902,
+          0.1763640409335494,
+          0.1758549171499908
+        ],
+        "optimized": [
+          0.15258629084564745,
+          0.1517394590191543,
+          0.1524996249936521,
+          0.15330475009977818,
+          0.15053516696207225
+        ]
+      },
+      "candidates": []
+    },
+    {
+      "recording": "mute-swan-wings.wav",
+      "sha256": "2c9f6992ce23c35f1e5f3f94f9041222f5eff8a72c9a1528841bda0192d4dbff",
+      "audio_seconds": 2.5,
+      "variants": 12,
+      "windows": 237,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.1331469169817865,
+      "optimized_seconds": 0.11320045799948275,
+      "reduction_percent": 14.980789217246592,
+      "timings": {
+        "baseline": [
+          0.137618999928236,
+          0.1331469169817865,
+          0.1339174578897655,
+          0.13081595790572464,
+          0.13081208406947553
+        ],
+        "optimized": [
+          0.11320045799948275,
+          0.11511387513019145,
+          0.11323529109358788,
+          0.1123775418382138,
+          0.11158462497405708
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 2.5,
+          "periodicity": 0.8672443136031508
+        }
+      ]
+    },
+    {
+      "recording": "reported-wing-miss-purfin.wav",
+      "sha256": "f29e8beba08e24f333676df02ec18e7b07b4f8f7f87ad1f72e53963f1d7b5b86",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.17811133386567235,
+      "optimized_seconds": 0.15247433283366263,
+      "reduction_percent": 14.393806657663111,
+      "timings": {
+        "baseline": [
+          0.17709579202346504,
+          0.1788200419396162,
+          0.1789924579206854,
+          0.17811133386567235,
+          0.17575704189948738
+        ],
+        "optimized": [
+          0.15247433283366263,
+          0.152536999899894,
+          0.15315637504681945,
+          0.1509170001372695,
+          0.15189254214055836
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.75,
+          "end": 2.25,
+          "periodicity": 0.6297657064684228
+        }
+      ]
+    },
+    {
+      "recording": "reported-wing-miss.wav",
+      "sha256": "bca2a3934c061e09b18858674353cf633ae1737d9d81529151e5a2124a2b0dcc",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.17672987515106797,
+      "optimized_seconds": 0.15137112513184547,
+      "reduction_percent": 14.348875648526283,
+      "timings": {
+        "baseline": [
+          0.17778641707263887,
+          0.17672987515106797,
+          0.17838795785792172,
+          0.17617774987593293,
+          0.17544358386658132
+        ],
+        "optimized": [
+          0.1535554169677198,
+          0.1522389999590814,
+          0.15137112513184547,
+          0.15058787493035197,
+          0.1506413749884814
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.75,
+          "end": 1.75,
+          "periodicity": 0.6294389053813539
+        }
+      ]
+    },
+    {
+      "recording": "robin-strong-sweep.wav",
+      "sha256": "32f80720eb0880850d89b736ffe7ec3d305534fd796e2c1bfcdcfca2f68968c0",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.1760579999536276,
+      "optimized_seconds": 0.1508079580962658,
+      "reduction_percent": 14.341888391332668,
+      "timings": {
+        "baseline": [
+          0.17893745913170278,
+          0.1760579999536276,
+          0.1783988329116255,
+          0.17499366588890553,
+          0.17492208303883672
+        ],
+        "optimized": [
+          0.1527966249268502,
+          0.15108591713942587,
+          0.1508079580962658,
+          0.14895495888777077,
+          0.14825200010091066
+        ]
+      },
+      "candidates": []
+    },
+    {
+      "recording": "noise",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.17714425013400614,
+      "optimized_seconds": 0.1502117500640452,
+      "reduction_percent": 15.20371112784471,
+      "timings": {
+        "baseline": [
+          0.1780204160604626,
+          0.17850566701963544,
+          0.17714425013400614,
+          0.1770255828741938,
+          0.1758727920241654
+        ],
+        "optimized": [
+          0.1499646669253707,
+          0.15190470800735056,
+          0.1502117500640452,
+          0.1493921249639243,
+          0.15058079198934138
+        ]
+      },
+      "candidates": []
+    },
+    {
+      "recording": "pulses",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.11907566688023508,
+      "optimized_seconds": 0.10484058409929276,
+      "reduction_percent": 11.954652998298808,
+      "timings": {
+        "baseline": [
+          0.11879408312961459,
+          0.11875937506556511,
+          0.1199497499037534,
+          0.11907566688023508,
+          0.119484500028193
+        ],
+        "optimized": [
+          0.10484058409929276,
+          0.10333012510091066,
+          0.10644324985332787,
+          0.10417887498624623,
+          0.10563650005497038
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 3.0,
+          "periodicity": 0.9936846368093201
+        }
+      ]
+    },
+    {
+      "recording": "ridge",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.11716258293017745,
+      "optimized_seconds": 0.10288816597312689,
+      "reduction_percent": 12.183426312440837,
+      "timings": {
+        "baseline": [
+          0.11848245887085795,
+          0.11712483409792185,
+          0.11716258293017745,
+          0.11680495808832347,
+          0.11738779209554195
+        ],
+        "optimized": [
+          0.10357949999161065,
+          0.10391570813953876,
+          0.1020755828358233,
+          0.10288816597312689,
+          0.10216108406893909
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 3.0,
+          "periodicity": 0.996167346397464
+        }
+      ]
+    },
+    {
+      "recording": "silence",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.10347433411516249,
+      "optimized_seconds": 0.07684929110109806,
+      "reduction_percent": 25.731060017677333,
+      "timings": {
+        "baseline": [
+          0.10347433411516249,
+          0.10058829188346863,
+          0.1037166251335293,
+          0.10193324997089803,
+          0.10533795785158873
+        ],
+        "optimized": [
+          0.07684929110109806,
+          0.07500883284956217,
+          0.07640195894055068,
+          0.07770087500102818,
+          0.07749854098074138
+        ]
+      },
+      "candidates": []
+    }
+  ]
+}

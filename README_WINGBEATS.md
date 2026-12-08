@@ -26,6 +26,12 @@ No separate model download is required. The detector uses NFC Tools' existing
 FFmpeg and NumPy dependencies. It scans the full recording, so enabling it adds
 processing time even when it finds no candidates.
 
+The December 8 runtime optimization reuses shared spectral measurements and skips
+unused rhythm calculations. Detection thresholds, window spacing, and audio
+resolution are unchanged. See the [runtime comparison](docs/evaluations/wingbeat-runtime-2026-12-08/README.md)
+for exact-output checks and local timings; these do not measure field accuracy
+or full-night processing time.
+
 Results are saved under `results/wingbeats/<recording>/` as a CSV and Audacity
 labels. Review clips appear under `audio/clips/<segment-folder>/`, with up to
 four seconds of context before and after the detected interval. WING candidates

@@ -603,6 +603,18 @@ See the [October 22 performance report](docs/evaluations/wingbeat-performance-20
 for local measurements and limitations; this is not an accuracy improvement or
 a comparison with Nighthawk.
 
+Within each accompaniment window, the moving-ridge and fixed-lobe routes now
+share ridge locations, residual masks, noise envelopes, and detrended noise.
+The per-frame maximum is computed once per window. Correlation calculation stops
+after the last candidate lag and its immediate neighbor; the selected
+second-period correlation is still calculated separately using the original arithmetic.
+Shared data is local to one window and retains at most two upper-band entries.
+No thresholds, routes, pass ordering, or window-dependent measurements change.
+The [December 8 runtime comparison](docs/evaluations/wingbeat-runtime-2026-12-08/README.md)
+compares the previous accompaniment implementation with this one, including all
+window features and merged candidates. Its verifier requires local Git history
+for the recorded baseline revision; it does not need the external audio drive.
+
 The detector streams mono 24 kHz audio through two kinds of screening:
 
 - **Broadband pulses:** repeated low-frequency energy with matching rhythms

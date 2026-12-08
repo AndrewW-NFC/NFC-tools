@@ -217,39 +217,45 @@ def accompaniment_features(
     lower_centered = lower_envelope - _smooth(lower_envelope, 51)
     results = []
     motion_power = None
+    shared_bands = {}
+    peak_power = power.max(axis=1)
     # A moving five-bin maximum can change with the fine texture inside a
     # broad noise pulse. Also measure a fixed 1.5 kHz region for upper-band
     # lobes; this alternative must pass the stricter localized-lobe screen.
     searches = [(lower, upper, False) for lower, upper in SEARCH_BANDS]
     searches += [(lower, upper, True) for lower, upper in SEARCH_BANDS if lower >= 3500]
     for lower, upper, fixed_lobe in searches:
-        in_band = (frequency >= lower) & (frequency < upper)
-        ridge = np.argmax(power[:, in_band], axis=1) + np.flatnonzero(in_band)[0]
-        distance = np.abs(bins - ridge[:, None])
-        envelope_bins = (np.abs(bins - int(np.median(ridge))) <= 32
-                         if fixed_lobe else distance <= 2)
+        # The two envelope choices use the same ridge and residual noise.
+        # Retain only upper-band data needed again by the fixed-lobe route.
+        if fixed_lobe:
+            ridge, noise_center, region, residual, noise, noise_centered = shared_bands.pop((lower, upper))
+        else:
+            in_band = (frequency >= lower) & (frequency < upper)
+            ridge = np.argmax(power[:, in_band], axis=1) + np.flatnonzero(in_band)[0]
+            noise_center = int(np.median(ridge))
+            # Hold the residual region fixed through pulses and gaps: moving
+            # it with a fading ridge can make stationary noise look pulsed.
+            residual_distance = np.abs(bins - noise_center)
+            region = ((residual_distance >= 9) & (residual_distance <= 45)
+                      & (frequency[None, :] >= 300) & (frequency[None, :] <= 10000))
+            residual = region & ~masked
+            above = residual & (bins > noise_center)
+            below = residual & ~above
+            lower_power = (power * below).sum(axis=1) / np.maximum(1, below.sum(axis=1))
+            upper_power = (power * above).sum(axis=1) / np.maximum(1, above.sum(axis=1))
+            noise = _smooth(np.sqrt((lower_power + upper_power) / 2), 3)
+            noise_centered = noise - _smooth(noise, 51)
+            if lower >= 3500:
+                shared_bands[lower, upper] = ridge, noise_center, region, residual, noise, noise_centered
+        envelope_bins = (np.abs(bins - noise_center) <= 32 if fixed_lobe
+                         else np.abs(bins - ridge[:, None]) <= 2)
         tone = _smooth(np.sqrt((power * envelope_bins).sum(axis=1)), 3)
-        # A fading whistle can hand the per-frame maximum to background noise.
-        # Moving the residual region with it compares different spectra during
-        # pulses and gaps, creating apparent modulation in stationary noise.
-        # Hold the region fixed for this window while retaining per-frame masks
-        # to exclude strong tones/harmonics as their frequencies change.
-        noise_center = int(np.median(ridge))
-        residual_distance = np.abs(bins - noise_center)
-        region = ((residual_distance >= 9) & (residual_distance <= 45)
-                  & (frequency[None, :] >= 300) & (frequency[None, :] <= 10000))
-        residual = region & ~masked
-        above = residual & (bins > noise_center)
-        below = residual & ~above
-        lower_power = (power * below).sum(axis=1) / np.maximum(1, below.sum(axis=1))
-        upper_power = (power * above).sum(axis=1) / np.maximum(1, above.sum(axis=1))
-        noise = _smooth(np.sqrt((lower_power + upper_power) / 2), 3)
-        # Remove slower loudness changes before testing pulse synchrony.
         centered = tone - _smooth(tone, 51)
-        noise_centered = noise - _smooth(noise, 51)
+        # Only candidate lags and their immediate neighbors are inspected.
+        # The second-period correlation is calculated separately below.
         correlations = [0.0] + [
             _correlation(centered[:-lag], centered[lag:])
-            for lag in range(1, min(101, len(centered) // 2))
+            for lag in range(1, min(51, len(centered) // 4) + 1)
         ]
         lags = [lag for lag in range(5, min(51, len(centered) // 4))
                 if correlations[lag] > correlations[lag - 1]
@@ -291,7 +297,7 @@ def accompaniment_features(
             _correlation(centered, noise_centered), float(contrast),
             float(np.median(noise) / (np.median(tone) + 1e-20)),
             float(np.median(power[np.arange(len(power)), ridge][on]
-                            / (power.max(axis=1)[on] + 1e-20))),
+                            / (peak_power[on] + 1e-20))),
             float(np.median(residual.sum(axis=1))), count, float(tone.max()),
             float(frequency[noise_center]),
             float(np.median(low_fraction[on])),

@@ -1,12 +1,9 @@
-# NFC Tools project hold
+# NFC Tools project instructions
 
-Until January 10, 2027 (America/New_York), when the user asks for project changes, first prompt them with this exact text:
-
-> You said you wanted to hold off until January 10, 2027. Unless a user identifies a bug needing fixing, we should only make a note of your idea for now.
-
-During this period, record proposed enhancements as notes rather than implementing them. User-identified bugs needing fixes are the exception. Reviews and discussion may continue. Follow any later explicit instruction from the user that revises this hold.
-
-On January 10, 2027, revisit the project of establishing a field-validation baseline, including representative reviewed nights, analyzer comparisons, detection quality, processing time, and human review workload.
+The project hold was lifted by the user on December 8, 2026.
+Field-validation baseline work remains a follow-up: representative reviewed
+nights, analyzer comparisons, detection quality, processing time, and human
+review workload.
 
 ## Updates and commits include GitHub
 
@@ -15,7 +12,7 @@ commit them, and push them to GitHub unless I explicitly specify otherwise.
 Whenever you create a local commit, push it to GitHub as part of the same task
 unless I explicitly state otherwise, even if I did not separately ask for a push.
 Include only changes belonging to the requested task; leave unrelated working
-changes untouched. This delivery preference does not lift the project hold.
+changes untouched.
 
 ## Keep documentation current
 
