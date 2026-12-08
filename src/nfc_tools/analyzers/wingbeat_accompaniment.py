@@ -15,6 +15,17 @@ ANALYSIS_RATE = 24000
 # The interior band keeps stronger sounds near 2 kHz or 3.7 kHz from
 # monopolizing the 1800–4000 Hz ridge tracker and hiding mid-band wing pulses.
 SEARCH_BANDS = ((700, 2200), (1800, 4000), (2200, 3500), (3500, 6500), (6000, 9500))
+# Fixed 24 kHz / 1024-point geometry, shared by frame and window calculations.
+_FREQUENCY = np.fft.rfftfreq(1024, 1 / ANALYSIS_RATE)
+_BINS = np.arange(len(_FREQUENCY))[None, :]
+_MIDDLE_BAND = (_FREQUENCY >= 6500) & (_FREQUENCY < 8000)
+_UPPER_BAND = (_FREQUENCY >= 8000) & (_FREQUENCY < 9500)
+_LOWER_BAND = (_FREQUENCY >= 3500) & (_FREQUENCY < 6500)
+_SEARCH_INDICES = tuple(np.flatnonzero((_FREQUENCY >= lower) & (_FREQUENCY < upper))
+                        for lower, upper in SEARCH_BANDS)
+for _array in (_FREQUENCY, _BINS, _MIDDLE_BAND, _UPPER_BAND, _LOWER_BAND, *_SEARCH_INDICES):
+    _array.flags.writeable = False
+
 MIN_LOW_BAND_FRACTION = .005
 MIN_RIDGE_PROMINENCE = 16.0
 MIN_PULSE_EXCESS_FLATNESS = .30
@@ -170,7 +181,7 @@ def distinct_pulses(envelope: np.ndarray, threshold: float, period: int) -> int:
 
 
 def accompaniment_frames(frames):
-    """Frame-local spectra and frequency masks, reusable across windows."""
+    """Frame-local spectra, masks, and unsmoothed band measurements."""
     power = np.abs(np.fft.rfft(frames * np.hanning(1024), axis=1)) ** 2
     spectral_neighborhoods = np.lib.stride_tricks.sliding_window_view(
         np.pad(power, ((0, 0), (10, 10)), mode="edge"), 21, axis=1,
@@ -180,7 +191,19 @@ def accompaniment_frames(frames):
     masked = np.lib.stride_tricks.sliding_window_view(
         np.pad(peaks, ((0, 0), (6, 6)), mode="edge"), 13, axis=1,
     ).any(axis=-1)
-    return power, local_median, masked
+    # All these measurements depend on one frame, so overlapping windows can
+    # reuse them. Smoothing and window statistics must remain outside the cache.
+    ridges = []
+    tones = []
+    for indices in _SEARCH_INDICES:
+        ridge = np.argmax(power[:, indices], axis=1) + indices[0]
+        ridges.append(ridge)
+        envelope_bins = np.abs(_BINS - ridge[:, None]) <= 2
+        tones.append(np.sqrt((power * envelope_bins).sum(axis=1)))
+    return (power, local_median, masked, low_band_fractions(power, _FREQUENCY),
+            power.max(axis=1), np.sqrt(power[:, _UPPER_BAND].sum(axis=1)),
+            np.sqrt(power[:, _LOWER_BAND].sum(axis=1)),
+            np.stack(ridges, axis=1), np.stack(tones, axis=1))
 
 
 def accompaniment_features(
@@ -200,38 +223,33 @@ def accompaniment_features(
         return []
     if frame_cache is None:
         frames = np.lib.stride_tricks.sliding_window_view(samples, 1024)[::240]
-        power, local_median, masked = accompaniment_frames(frames)
+        measured = accompaniment_frames(frames)
     else:
-        power, local_median, masked = frame_cache.get(samples, offset)
-    frequency = np.fft.rfftfreq(1024, 1 / ANALYSIS_RATE)
-    bins = np.arange(power.shape[1])[None, :]
-    low_fraction = low_band_fractions(power, frequency)
-    # Shared envelopes distinguish synchronized upper pulses from unrelated
-    # low-frequency background. Equal-width upper bands make power comparable.
-    middle_band = (frequency >= 6500) & (frequency < 8000)
-    upper_band = (frequency >= 8000) & (frequency < 9500)
-    lower_band = (frequency >= 3500) & (frequency < 6500)
-    upper_envelope = _smooth(np.sqrt(power[:, upper_band].sum(axis=1)), 3)
-    lower_envelope = _smooth(np.sqrt(power[:, lower_band].sum(axis=1)), 3)
+        measured = frame_cache.get(samples, offset)
+    (power, local_median, masked, low_fraction, peak_power, upper_amplitude,
+     lower_amplitude, ridges, tones) = measured
+    frequency, bins = _FREQUENCY, _BINS
+    middle_band, upper_band = _MIDDLE_BAND, _UPPER_BAND
+    # Smoothing is window-local, including its symmetric edge padding.
+    upper_envelope = _smooth(upper_amplitude, 3)
+    lower_envelope = _smooth(lower_amplitude, 3)
     upper_centered = upper_envelope - _smooth(upper_envelope, 51)
     lower_centered = lower_envelope - _smooth(lower_envelope, 51)
     results = []
     motion_power = None
     shared_bands = {}
-    peak_power = power.max(axis=1)
     # A moving five-bin maximum can change with the fine texture inside a
     # broad noise pulse. Also measure a fixed 1.5 kHz region for upper-band
     # lobes; this alternative must pass the stricter localized-lobe screen.
-    searches = [(lower, upper, False) for lower, upper in SEARCH_BANDS]
-    searches += [(lower, upper, True) for lower, upper in SEARCH_BANDS if lower >= 3500]
-    for lower, upper, fixed_lobe in searches:
+    searches = [(i, lower, upper, False) for i, (lower, upper) in enumerate(SEARCH_BANDS)]
+    searches += [(i, lower, upper, True) for i, (lower, upper) in enumerate(SEARCH_BANDS) if lower >= 3500]
+    for band_index, lower, upper, fixed_lobe in searches:
         # The two envelope choices use the same ridge and residual noise.
         # Retain only upper-band data needed again by the fixed-lobe route.
         if fixed_lobe:
             ridge, noise_center, region, residual, noise, noise_centered = shared_bands.pop((lower, upper))
         else:
-            in_band = (frequency >= lower) & (frequency < upper)
-            ridge = np.argmax(power[:, in_band], axis=1) + np.flatnonzero(in_band)[0]
+            ridge = ridges[:, band_index]
             noise_center = int(np.median(ridge))
             # Hold the residual region fixed through pulses and gaps: moving
             # it with a fading ridge can make stationary noise look pulsed.
@@ -247,9 +265,11 @@ def accompaniment_features(
             noise_centered = noise - _smooth(noise, 51)
             if lower >= 3500:
                 shared_bands[lower, upper] = ridge, noise_center, region, residual, noise, noise_centered
-        envelope_bins = (np.abs(bins - noise_center) <= 32 if fixed_lobe
-                         else np.abs(bins - ridge[:, None]) <= 2)
-        tone = _smooth(np.sqrt((power * envelope_bins).sum(axis=1)), 3)
+        if fixed_lobe:
+            envelope_bins = np.abs(bins - noise_center) <= 32
+            tone = _smooth(np.sqrt((power * envelope_bins).sum(axis=1)), 3)
+        else:
+            tone = _smooth(tones[:, band_index], 3)
         centered = tone - _smooth(tone, 51)
         # Only candidate lags and their immediate neighbors are inspected.
         # The second-period correlation is calculated separately below.

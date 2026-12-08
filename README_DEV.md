@@ -593,7 +593,9 @@ benchmark establishes parity with Nighthawk; relative runtime depends on the
 computer and recording. Avoid documenting a fixed Nighthawk-to-WING time ratio.
 
 `analyzers/wingbeat_frames.py` caches frame-local FFT spectra, spectral medians,
-and frequency masks across overlapping windows. Each stream owns caches bounded
+and frequency masks across overlapping windows. The accompaniment cache also
+retains per-frame low-band fractions, peak power, upper/lower band amplitudes,
+ridge locations, and unsmoothed moving-ridge amplitudes. Each stream owns caches bounded
 to the current two-second region; window-dependent statistics, thresholds,
 window scheduling, candidate intervals, and scores remain unchanged.
 `tests/test_wingbeat_frames.py` checks exact cached/uncached equivalence and cache
@@ -605,7 +607,8 @@ a comparison with Nighthawk.
 
 Within each accompaniment window, the moving-ridge and fixed-lobe routes now
 share ridge locations, residual masks, noise envelopes, and detrended noise.
-The per-frame maximum is computed once per window. Correlation calculation stops
+The per-frame maximum is reused across routes and overlapping windows.
+Correlation calculation stops
 after the last candidate lag and its immediate neighbor; the selected
 second-period correlation is still calculated separately using the original arithmetic.
 Shared data is local to one window and retains at most two upper-band entries.
@@ -614,6 +617,15 @@ The [December 8 runtime comparison](docs/evaluations/wingbeat-runtime-2026-12-08
 compares the previous accompaniment implementation with this one, including all
 window features and merged candidates. Its verifier requires local Git history
 for the recorded baseline revision; it does not need the external audio drive.
+
+The [follow-up cache comparison](docs/evaluations/wingbeat-runtime-cache-2026-12-08/README.md)
+measures additional reuse against that first optimization. Smoothing, detrending,
+window medians, pulse selection, and fixed-lobe envelopes remain window-local. Fixed
+frequency masks are shared read-only. Advancing the cache uses a slice until
+concatenation copies retained frames; a separate copy is needed only when no new
+frames are appended, including shrinking EOF windows. Old frames are released,
+and previously returned arrays remain unchanged. The verifier now loads the
+baseline frame cache and frame transform as well as its feature extractor.
 
 The detector streams mono 24 kHz audio through two kinds of screening:
 

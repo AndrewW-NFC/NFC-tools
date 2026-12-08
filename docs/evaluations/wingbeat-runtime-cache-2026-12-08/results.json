@@ -1,0 +1,345 @@
+{
+  "baseline": "bb86141dc30f9e02b98ce02a1924d73129d6576a",
+  "python": "3.13.12",
+  "numpy": "2.5.3",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "repeats": 5,
+  "recordings": [
+    {
+      "recording": "abrupt-wingbeat.wav",
+      "sha256": "d20015b4f52e66f9f2fd2d74c105d22430c7e3bb08fb0f910489b828362b6508",
+      "audio_seconds": 2.0,
+      "variants": 12,
+      "windows": 165,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.08304762514308095,
+      "optimized_seconds": 0.07294358313083649,
+      "reduction_percent": 12.166563456614721,
+      "timings": {
+        "baseline": [
+          0.08377116709016263,
+          0.08304762514308095,
+          0.08231099997647107,
+          0.08305316604673862,
+          0.08195162494666874
+        ],
+        "optimized": [
+          0.07294358313083649,
+          0.07279800018295646,
+          0.07302987505681813,
+          0.07341958396136761,
+          0.07274479093030095
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "periodicity": 0.7414408257823333
+        }
+      ]
+    },
+    {
+      "recording": "mute-swan-background.wav",
+      "sha256": "0e1df15a0a0e1f6f048e74e3d4a7e06102ba538ca6551d1e09c5fef3ac30ec95",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.14734758296981454,
+      "optimized_seconds": 0.12808599998243153,
+      "reduction_percent": 13.072208311234334,
+      "timings": {
+        "baseline": [
+          0.1449526660144329,
+          0.1493560830131173,
+          0.1471347501501441,
+          0.14752137497998774,
+          0.14734758296981454
+        ],
+        "optimized": [
+          0.1298057499807328,
+          0.13213291694410145,
+          0.12797537492588162,
+          0.12808599998243153,
+          0.12793816695921123
+        ]
+      },
+      "candidates": []
+    },
+    {
+      "recording": "mute-swan-wings.wav",
+      "sha256": "2c9f6992ce23c35f1e5f3f94f9041222f5eff8a72c9a1528841bda0192d4dbff",
+      "audio_seconds": 2.5,
+      "variants": 12,
+      "windows": 237,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.11325691593810916,
+      "optimized_seconds": 0.09961654199287295,
+      "reduction_percent": 12.043744818806633,
+      "timings": {
+        "baseline": [
+          0.11150945792905986,
+          0.12905575009062886,
+          0.11782945902086794,
+          0.11325691593810916,
+          0.1118970001116395
+        ],
+        "optimized": [
+          0.09914187504909933,
+          0.11630024993792176,
+          0.10285654105246067,
+          0.09961654199287295,
+          0.09817679109983146
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 2.5,
+          "periodicity": 0.8672443136031508
+        }
+      ]
+    },
+    {
+      "recording": "reported-wing-miss-purfin.wav",
+      "sha256": "f29e8beba08e24f333676df02ec18e7b07b4f8f7f87ad1f72e53963f1d7b5b86",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.1501477500423789,
+      "optimized_seconds": 0.13177720783278346,
+      "reduction_percent": 12.234976684239617,
+      "timings": {
+        "baseline": [
+          0.14969070814549923,
+          0.15223379200324416,
+          0.14900137507356703,
+          0.1501477500423789,
+          0.15361937507987022
+        ],
+        "optimized": [
+          0.13024637498892844,
+          0.12970941606909037,
+          0.1320888341870159,
+          0.1319043328985572,
+          0.13177720783278346
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.75,
+          "end": 2.25,
+          "periodicity": 0.6297657064684228
+        }
+      ]
+    },
+    {
+      "recording": "reported-wing-miss.wav",
+      "sha256": "bca2a3934c061e09b18858674353cf633ae1737d9d81529151e5a2124a2b0dcc",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.14675050019286573,
+      "optimized_seconds": 0.12855112506076694,
+      "reduction_percent": 12.401576218261878,
+      "timings": {
+        "baseline": [
+          0.14710858394391835,
+          0.14568979106843472,
+          0.14663350000046194,
+          0.1467936250846833,
+          0.14675050019286573
+        ],
+        "optimized": [
+          0.12877349997870624,
+          0.12799599999561906,
+          0.12855112506076694,
+          0.1286050418857485,
+          0.12832095799967647
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.75,
+          "end": 1.75,
+          "periodicity": 0.6294389053813539
+        }
+      ]
+    },
+    {
+      "recording": "robin-strong-sweep.wav",
+      "sha256": "32f80720eb0880850d89b736ffe7ec3d305534fd796e2c1bfcdcfca2f68968c0",
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.14806137490086257,
+      "optimized_seconds": 0.12949137506075203,
+      "reduction_percent": 12.542096041283191,
+      "timings": {
+        "baseline": [
+          0.14860358298756182,
+          0.14806137490086257,
+          0.14730116701684892,
+          0.14934158301912248,
+          0.14782979106530547
+        ],
+        "optimized": [
+          0.13047316600568593,
+          0.12905454193241894,
+          0.1280392080079764,
+          0.13108341698534787,
+          0.12949137506075203
+        ]
+      },
+      "candidates": []
+    },
+    {
+      "recording": "noise",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.14855016698129475,
+      "optimized_seconds": 0.13238562503829598,
+      "reduction_percent": 10.881537376551176,
+      "timings": {
+        "baseline": [
+          0.14679862512275577,
+          0.14757749997079372,
+          0.14855016698129475,
+          0.15005591581575572,
+          0.14969358290545642
+        ],
+        "optimized": [
+          0.13018325017765164,
+          0.12766987504437566,
+          0.13778179185464978,
+          0.13238562503829598,
+          0.1350134580861777
+        ]
+      },
+      "candidates": []
+    },
+    {
+      "recording": "pulses",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.10244529088959098,
+      "optimized_seconds": 0.093051791889593,
+      "reduction_percent": 9.169283349609191,
+      "timings": {
+        "baseline": [
+          0.10409941710531712,
+          0.10500962496735156,
+          0.10128808300942183,
+          0.10114829195663333,
+          0.10244529088959098
+        ],
+        "optimized": [
+          0.09351108386181295,
+          0.10051149991340935,
+          0.093051791889593,
+          0.09222450014203787,
+          0.0922363749705255
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 3.0,
+          "periodicity": 0.9936846368093201
+        }
+      ]
+    },
+    {
+      "recording": "ridge",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.1040268330834806,
+      "optimized_seconds": 0.09306024992838502,
+      "reduction_percent": 10.54207153100104,
+      "timings": {
+        "baseline": [
+          0.102764334063977,
+          0.10461562499403954,
+          0.10442900005728006,
+          0.10321970796212554,
+          0.1040268330834806
+        ],
+        "optimized": [
+          0.09270170819945633,
+          0.09266775008291006,
+          0.09306024992838502,
+          0.09362549986690283,
+          0.09355512517504394
+        ]
+      },
+      "candidates": [
+        {
+          "start": 0.0,
+          "end": 3.0,
+          "periodicity": 0.996167346397464
+        }
+      ]
+    },
+    {
+      "recording": "silence",
+      "sha256": null,
+      "audio_seconds": 3.0,
+      "variants": 12,
+      "windows": 309,
+      "exact_features": true,
+      "exact_cached_features": true,
+      "exact_candidates": true,
+      "baseline_seconds": 0.07459324994124472,
+      "optimized_seconds": 0.05613275012001395,
+      "reduction_percent": 24.7482176145585,
+      "timings": {
+        "baseline": [
+          0.07571645895950496,
+          0.07459324994124472,
+          0.07311412505805492,
+          0.07704424997791648,
+          0.07413345784880221
+        ],
+        "optimized": [
+          0.058225749991834164,
+          0.0556129589676857,
+          0.056473375065252185,
+          0.05613275012001395,
+          0.05523104197345674
+        ]
+      },
+      "candidates": []
+    }
+  ]
+}

@@ -37,7 +37,9 @@ def test_every_window_feature_and_candidate_is_unchanged(kind):
         assert w.window_features(chunk, 24000, frame_cache=broadband, offset=start) == w.window_features(chunk, 24000)
         assert accompaniment_features(chunk, frame_cache=accompaniment, offset=start) == accompaniment_features(chunk)
         assert len(broadband.arrays[0]) <= 197
-        assert len(accompaniment.arrays[0]) <= 196
+        assert all(len(array) == len(accompaniment.arrays[0]) <= 196
+                   for array in accompaniment.arrays)
+        assert sum(array.nbytes for array in accompaniment.arrays[3:]) <= 196 * 14 * 8
     assert w.detect_stream(io.BytesIO(samples.tobytes()), 24000) == w.detect_stream(
         io.BytesIO(samples.tobytes()), 24000, reuse_frames=False,
     )
@@ -72,3 +74,21 @@ def test_overlap_computed_once_and_cache_stays_bounded():
             np.testing.assert_array_equal(actual, expected)
             assert len(cache.arrays[0]) <= 17
     assert computed == (8950 + 200 - 32) // 10 + 1
+
+
+def test_cache_releases_old_backing_arrays_without_changing_returned_frames():
+    samples = np.arange(1000)
+    cache = FrameCache(32, 10, lambda frames: (frames.copy(),))
+    previous = []
+    # Exercise growth after a shift, then shrinking EOF windows without growth.
+    for offset, length in [(0, 200), (50, 200), (100, 150), (150, 100)]:
+        result, = cache.get(samples[offset:offset + length], offset)
+        previous.append((result, result.copy()))
+        assert cache.arrays[0].base is None
+        assert len(cache.arrays[0]) <= 17
+        for original, snapshot in previous:
+            np.testing.assert_array_equal(original, snapshot)
+        expected = np.lib.stride_tricks.sliding_window_view(
+            samples[offset:offset + length], 32,
+        )[::10]
+        np.testing.assert_array_equal(result, expected)

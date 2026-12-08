@@ -25,14 +25,14 @@ class FrameCache:
     def get(self, samples, offset):
         count = max(0, (len(samples) - self.frame_size) // self.hop + 1)
         delta = offset - self.start
+        skip = 0
         if (self.arrays is None or delta < 0 or delta % self.hop
                 or delta // self.hop >= len(self.arrays[0])):
             self.arrays = None
         else:
             skip = delta // self.hop
-            # Copy to release frames preceding the current window, even at EOF.
             if skip:
-                self.arrays = tuple(a[skip:].copy() for a in self.arrays)
+                self.arrays = tuple(a[skip:] for a in self.arrays)
         self.start = offset
         kept = 0 if self.arrays is None else len(self.arrays[0])
         if count > kept:
@@ -43,4 +43,8 @@ class FrameCache:
             self.arrays = (new if self.arrays is None else
                            tuple(np.concatenate((old, extra))
                                  for old, extra in zip(self.arrays, new)))
+        elif skip:
+            # Concatenation above already releases old frames. When there are
+            # no new frames (including EOF), copy to release the old backing arrays.
+            self.arrays = tuple(a.copy() for a in self.arrays)
         return tuple(a[:count] for a in self.arrays)

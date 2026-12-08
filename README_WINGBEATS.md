@@ -29,8 +29,10 @@ processing time even when it finds no candidates.
 The December 8 runtime optimization reuses shared spectral measurements and skips
 unused rhythm calculations. Detection thresholds, window spacing, and audio
 resolution are unchanged. See the [runtime comparison](docs/evaluations/wingbeat-runtime-2026-12-08/README.md)
-for exact-output checks and local timings; these do not measure field accuracy
-or full-night processing time.
+for exact-output checks and local timings. A [follow-up cache optimization](docs/evaluations/wingbeat-runtime-cache-2026-12-08/README.md)
+also reuses frame measurements across overlapping windows and avoids redundant
+cache copies. These measurements do not establish field accuracy or full-night
+processing time.
 
 Results are saved under `results/wingbeats/<recording>/` as a CSV and Audacity
 labels. Review clips appear under `audio/clips/<segment-folder>/`, with up to
